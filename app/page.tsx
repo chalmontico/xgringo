@@ -1,3 +1,4 @@
+import ListaEspera from "./ListaEspera";
 const WHATS = "https://wa.me/14074089712?text=" + encodeURIComponent("Olá! Quero saber mais sobre o xgringo.");
 
 const PASSOS = [
@@ -51,7 +52,7 @@ export default function Home() {
           <h1>Sua nova equipe comercial.</h1>
           <p className="lead">Venda mais. Prospecte ativamente. Alcance novos mercados. O xgringo encontra, aborda e acompanha oportunidades, e você decide o que sai.</p>
           <div className="cta">
-            <a className="btn" href={WHATS}>Entrar na lista de espera</a>
+            <a className="btn" href="#espera">Entrar na lista de espera</a>
             <a className="btn ghost" href="#como">Como funciona</a>
           </div>
         </div>
@@ -121,7 +122,8 @@ export default function Home() {
           <div className="final">
             <h2>Comece pela lista de espera.</h2>
             <p>Estamos abrindo o xgringo para as primeiras empresas.</p>
-            <a className="btn" href={WHATS}>Falar com a gente</a>
+            <div id="espera"><ListaEspera /></div>
+            <p style={{ marginTop: 18, fontSize: 14 }}>Prefere conversar? <a href={WHATS} style={{ textDecoration: "underline" }}>Fale com a gente no WhatsApp</a>.</p>
           </div>
         </section>
 
