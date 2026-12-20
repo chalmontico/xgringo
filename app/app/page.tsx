@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Onboarding from "./Onboarding";
+import BotaoVoz from "@/components/BotaoVoz";
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Emp = { id: string; nome: string; plano: string; modo: string; pausada: boolean; site: string | null; perfil: Record<string, unknown>; perfil_status: "pendente" | "revisao" | "liberado" };
@@ -144,7 +145,8 @@ export default function Painel() {
       {erro && <p className="msg">{erro}</p>}
       <div className="atalhos">{ATALHOS.map((a) => <button key={a} onClick={() => enviar(a)} disabled={enviando}>{a}</button>)}</div>
       <form className="enviar" onSubmit={(e) => { e.preventDefault(); enviar(texto); }}>
-        <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escreva para o xgringo" />
+        <BotaoVoz desativado={enviando} onTexto={(v) => enviar(v)} onErro={setErro} />
+        <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escreva ou fale com o xgringo" />
         <button className="btn" disabled={enviando || !texto.trim()}>Enviar</button>
       </form>
     </div>
