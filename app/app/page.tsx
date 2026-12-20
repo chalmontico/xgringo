@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import Onboarding from "./Onboarding";
 
 type Msg = { role: "user" | "assistant"; content: string };
-type Emp = { id: string; nome: string; plano: string; modo: string; pausada: boolean };
+type Emp = { id: string; nome: string; plano: string; modo: string; pausada: boolean; site: string | null; perfil: Record<string, unknown>; perfil_status: "pendente" | "revisao" | "liberado" };
 
 const ETAPAS: [string, string[]][] = [
   ["Oportunidades", ["sinal", "prospect", "contatado", "respondeu", "reuniao", "proposta", "negociacao", "vendido", "perdido"]],
@@ -40,7 +41,7 @@ export default function Painel() {
   async function carregar() {
     const { data: s } = await supabase.auth.getSession();
     if (!s.session) { router.replace("/entrar"); return; }
-    const { data: e } = await supabase.from("empresas").select("id,nome,plano,modo,pausada").limit(1).maybeSingle();
+    const { data: e } = await supabase.from("empresas").select("id,nome,plano,modo,pausada,site,perfil,perfil_status").limit(1).maybeSingle();
     setEmp(e as Emp | null);
     if (e) {
       const { data: ops } = await supabase.from("oportunidades").select("etapa");
@@ -100,6 +101,16 @@ export default function Painel() {
     );
   }
 
+  if (emp.perfil_status !== "liberado") {
+    return (
+      <main className="wrap">
+        <header className="nav"><a href="/" className="logo"><b>x</b>gringo</a><a onClick={sair} style={{ cursor: "pointer", fontSize: 14 }}>Sair</a></header>
+        <Onboarding key={emp.perfil_status} status={emp.perfil_status} perfilInicial={emp.perfil} siteInicial={emp.site ?? ""} onFim={carregar} />
+      </main>
+    );
+  }
+  const mat = (emp.perfil.materiais ?? {}) as { discurso?: string; apresentacao?: string[] };
+
   const painel = (
     <div>
       <div className="hero2">
@@ -114,8 +125,10 @@ export default function Painel() {
       </div>
       <h2 style={{ fontSize: 20, marginTop: 30 }}>Minha equipe comercial</h2>
       <ul className="list" style={{ marginTop: 8 }}>
-        {EQUIPE.map((n) => <li key={n}>{n} <span style={{ opacity: .6 }}>· aguardando liberação</span></li>)}
+        {EQUIPE.map((n) => <li key={n}>{n} <span style={{ opacity: .6 }}>· pronta, aguardando o canal de envio</span></li>)}
       </ul>
+      {mat.discurso && (<><h2 style={{ fontSize: 20, marginTop: 30 }}>Discurso comercial</h2><div className="mat">{mat.discurso}</div></>)}
+      {mat.apresentacao && mat.apresentacao.length > 0 && (<><h2 style={{ fontSize: 20, marginTop: 24 }}>Apresentação</h2><ul className="list" style={{ marginTop: 8 }}>{mat.apresentacao.map((x) => <li key={x}>{x}</li>)}</ul></>)}
     </div>
   );
 

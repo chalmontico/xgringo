@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     const texto = String(mensagem ?? "").trim().slice(0, 4000);
     if (!texto) return Response.json({ error: "Escreva uma mensagem." }, { status: 400 });
 
-    const { data: emp } = await db.from("empresas").select("id,nome,site,idioma,moeda,plano,modo,pausada,configuracao").limit(1).maybeSingle();
+    const { data: emp } = await db.from("empresas").select("id,nome,site,idioma,moeda,plano,modo,pausada,configuracao,perfil").limit(1).maybeSingle();
     if (!emp) return Response.json({ error: "Crie a sua empresa primeiro." }, { status: 400 });
     if (emp.pausada) return Response.json({ error: "O xgringo está pausado para a sua empresa." }, { status: 409 });
     if (!process.env.OPENAI_API_KEY) return Response.json({ error: "O xgringo ainda está sendo ligado. Tente de novo em breve." }, { status: 503 });
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     const sistema = `Você é o xgringo, o diretor comercial de IA da empresa "${emp.nome}". Responda em ${emp.idioma}, de forma direta e prática.
 Seu papel: conhecer a empresa, ajudar o dono a definir produto, preço, cliente ideal, regiões e metas, e propor a estratégia comercial.
 REGRAS: nunca prometa faturamento ou resultado; nunca invente números, clientes ou oportunidades; hoje você ainda NÃO envia mensagens nem contata ninguém, então diga isso se pedirem; só proponha textos e planos para o dono aprovar; respeite LGPD, GDPR, CAN-SPAM e TCPA, fontes públicas e APIs oficiais.
-Dados reais da empresa: plano ${emp.plano}, modo ${emp.modo}, ${count ?? 0} oportunidades registradas, site: ${emp.site ?? "não informado"}, configuração: ${JSON.stringify(emp.configuracao)}.
+Dados reais da empresa: plano ${emp.plano}, modo ${emp.modo}, ${count ?? 0} oportunidades registradas, site: ${emp.site ?? "não informado"}, configuração: ${JSON.stringify(emp.configuracao)}.\nPERFIL CONFIRMADO da empresa (fonte de verdade): ${JSON.stringify(emp.perfil).slice(0, 12000)}
 Se faltar informação para ajudar, faça no máximo 2 perguntas curtas.`;
 
     const hist = Array.isArray(historico) ? historico.slice(-10).map((m: { role: string; content: string }) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content).slice(0, 4000) })) : [];
